@@ -1,0 +1,121 @@
+<template>
+    <lightning-card title={title} icon-name="standard:contact">
+        
+        <!-- Search/Filter Section -->
+        <div class="slds-var-m-around_medium">
+            <div class="slds-grid slds-gutters slds-wrap">
+                
+                <!-- Search Input -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                    <lightning-input
+                        type="search"
+                        label="Search"
+                        placeholder="Search by Name, Email, or Phone"
+                        value={searchKey}
+                        onchange={handleSearchKeyChange}>
+                    </lightning-input>
+                </div>
+
+                <!-- Account Filter -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                    <lightning-combobox
+                        label="Filter by Account"
+                        value={selectedAccountId}
+                        placeholder="Select Account"
+                        options={accountOptions}
+                        onchange={handleAccountFilterChange}>
+                    </lightning-combobox>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="slds-var-m-around_medium">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+
+            <!-- Desktop/Tablet: Datatable -->
+            <template lwc:if={isNotMobile}>
+                <c-contact-data-table-grid
+                    contacts={contacts}
+                    columns={columns}
+                    sort-direction={sortDirection}
+                    sort-by={sortBy}
+                    draft-values={draftValues}
+                    onsort={handleSort}
+                    onsave={handleSave}>
+                </c-contact-data-table-grid>
+            </template>
+
+            <!-- Mobile: Card list -->
+            <template lwc:if={isMobile}>
+                <template lwc:if={contacts}>
+                    <div class="slds-grid slds-wrap slds-grid_pull-padded">
+                        <template for:each={contacts} for:item="contact">
+                            <div key={contact.Id} class="slds-col slds-size_1-of-1 slds-var-p-around_small">
+                                <lightning-card title={contact.Name} icon-name="standard:contact">
+                                    <div class="slds-var-p-horizontal_small slds-var-p-bottom_small">
+                                        <p class="slds-text-body_regular">
+                                            <strong>Email:</strong> {contact.Email}
+                                        </p>
+                                        <p class="slds-text-body_regular">
+                                            <strong>Phone:</strong> {contact.Phone}
+                                        </p>
+                                        <template lwc:if={contact.Account}>
+                                            <p class="slds-text-body_regular">
+                                                <strong>Account:</strong> {contact.Account.Name}
+                                            </p>
+                                        </template>
+                                    </div>
+                                </lightning-card>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="slds-var-m-around_medium">
+            <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                
+                <!-- Record Count Info -->
+                <div class="slds-col">
+                    <p class="slds-text-body_small">
+                        Showing {displayingFrom} to {displayingTo} of {totalRecords} records
+                    </p>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="slds-col">
+                    <lightning-button-group>
+                        <lightning-button
+                            label="Previous"
+                            icon-name="utility:chevronleft"
+                            onclick={handlePrevious}
+                            disabled={isFirstPage}>
+                        </lightning-button>
+                        <lightning-button
+                            label="Next"
+                            icon-name="utility:chevronright"
+                            icon-position="right"
+                            onclick={handleNext}
+                            disabled={isLastPage}>
+                        </lightning-button>
+                    </lightning-button-group>
+                </div>
+
+                <!-- Page Number -->
+                <div class="slds-col">
+                    <p class="slds-text-body_small">
+                        Page {pageNumber} of {totalPages}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </lightning-card>
+</template>

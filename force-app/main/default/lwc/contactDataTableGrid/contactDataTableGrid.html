@@ -1,0 +1,14 @@
+<template>
+    <lightning-datatable
+        key-field="Id"
+        data={contacts}
+        columns={columns}
+        sort-direction={sortDirection}
+        sorted-by={sortBy}
+        onsort={handleInternalSort}
+        draft-values={draftValues}
+        onsave={handleInternalSave}
+        hide-checkbox-column>
+    </lightning-datatable>
+</template>
+
